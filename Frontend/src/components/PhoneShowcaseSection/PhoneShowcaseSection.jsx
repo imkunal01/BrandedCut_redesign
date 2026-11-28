@@ -1,17 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './PhoneShowcaseSection.css';
 
-const phoneItems = [
-  { id: 1, label: 'Gaming', placeholder: 'GIF Placeholder 01', accent: 'a1' },
-  { id: 2, label: 'E-commerce', placeholder: 'GIF Placeholder 02', accent: 'a2' },
-  { id: 3, label: 'Finance', placeholder: 'GIF Placeholder 03', accent: 'a3' },
-  { id: 4, label: 'SaaS & B2B', placeholder: 'GIF Placeholder 04', accent: 'a4' },
-  { id: 5, label: 'Lifestyle', placeholder: 'GIF Placeholder 05', accent: 'a5' },
-  { id: 6, label: 'Healthcare', placeholder: 'GIF Placeholder 06', accent: 'a6' },
-  { id: 7, label: 'Gaming', placeholder: 'GIF Placeholder 07', accent: 'a7' },
-  { id: 8, label: 'E-commerce', placeholder: 'GIF Placeholder 08', accent: 'a8' },
-  { id: 9, label: 'Finance', placeholder: 'GIF Placeholder 09', accent: 'a9' },
-  { id: 10, label: 'SaaS & B2B', placeholder: 'GIF Placeholder 10', accent: 'a10' },
+const videos = [
+  { 
+    id: 1, 
+    type: 'UGC', 
+    tag: 'SCENOXIS', 
+    title: "STANDARD VIDEO DOESN'T SELL LUXURY", 
+    youtubeId: 'l2Sua5T6yHw'
+  },
+  { 
+    id: 2, 
+    type: 'ADS', 
+    tag: 'SCENOXIS', 
+    title: 'HIGH CONVERTING TIKTOK CREATIVES', 
+    youtubeId: '2Vv-BfVoq4g' 
+  },
+  { 
+    id: 3, 
+    type: 'BRAND', 
+    tag: 'SCENOXIS', 
+    title: 'CINEMATIC BRAND STORYTELLING', 
+    youtubeId: 'LXb3EKWsInQ' 
+  },
 ];
 
 const testimonials = [
@@ -53,81 +64,13 @@ const testimonials = [
   },
 ];
 
-const CLONES = 5;
-
 const PhoneShowcaseSection = () => {
-  const trackRef = useRef(null);
-  const [stepSize, setStepSize] = useState(260);
-  const [isAnimating, setIsAnimating] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-  const [index, setIndex] = useState(CLONES);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const extendedItems = useMemo(
-    () => [
-      ...phoneItems.slice(-CLONES),
-      ...phoneItems,
-      ...phoneItems.slice(0, CLONES),
-    ],
-    []
-  );
+  const handlePrev = () => setActiveIndex((prev) => (prev > 0 ? prev - 1 : videos.length - 1));
+  const handleNext = () => setActiveIndex((prev) => (prev < videos.length - 1 ? prev + 1 : 0));
 
-  useEffect(() => {
-    const measureStep = () => {
-      if (!trackRef.current) return;
-      const firstSlide = trackRef.current.querySelector('.phone-slide');
-      if (!firstSlide) return;
-
-      const trackStyles = window.getComputedStyle(trackRef.current);
-      const gapRaw = trackStyles.gap || trackStyles.columnGap || '0px';
-      const gap = Number.parseFloat(gapRaw) || 0;
-      const width = firstSlide.getBoundingClientRect().width || firstSlide.offsetWidth;
-
-      if (width > 0) {
-        setStepSize(width + gap);
-      }
-    };
-
-    measureStep();
-    window.addEventListener('resize', measureStep);
-    return () => window.removeEventListener('resize', measureStep);
-  }, []);
-
-  useEffect(() => {
-    if (isPaused) return undefined;
-
-    const timer = window.setInterval(() => {
-      setIndex((prev) => prev + 1);
-    }, 2400);
-
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
-
-  const jumpWithoutAnimation = (nextIndex) => {
-    setIsAnimating(false);
-    setIndex(nextIndex);
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => setIsAnimating(true));
-    });
-  };
-
-  const handleTransitionEnd = () => {
-    const total = phoneItems.length;
-    if (index >= total + CLONES) {
-      jumpWithoutAnimation(CLONES);
-      return;
-    }
-    if (index < CLONES) {
-      jumpWithoutAnimation(total + CLONES - 1);
-    }
-  };
-
-  const handlePrev = () => {
-    setIndex((prev) => prev - 1);
-  };
-
-  const handleNext = () => {
-    setIndex((prev) => prev + 1);
-  };
+  const activeVideo = videos[activeIndex];
 
   return (
     <section className="phone-showcase" aria-label="Mobile creative showcase">
@@ -140,56 +83,47 @@ const PhoneShowcaseSection = () => {
           <a className="phone-showcase__cta" href="/portfolio">View Portfolio</a>
         </header>
 
-        <div
-          className="phone-showcase__carousel-shell"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <button
-            type="button"
-            className="phone-showcase__arrow phone-showcase__arrow--left"
-            onClick={handlePrev}
-            aria-label="Previous phone"
-          >
-            <span aria-hidden="true">&#8592;</span>
-          </button>
+        <div className="single-phone-showcase">
+          {/* Main Phone Wrapper */}
+          <div className="single-phone-wrapper">
+            <div className="single-phone-frame">
+              {/* YouTube Iframe Embedded */}
+              <iframe 
+                src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&mute=1&loop=1&playlist=${activeVideo.youtubeId}&controls=0&showinfo=0&rel=0&modestbranding=1`}
+                title={activeVideo.title}
+                allow="autoplay; encrypted-media"
+                className="single-phone-video"
+              />
+              
+              {/* Overlay UI matching reference */}
+              <div className="phone-overlay-ui">
+                <div className="phone-top-badge">{activeVideo.type}</div>
 
-          <button
-            type="button"
-            className="phone-showcase__arrow phone-showcase__arrow--right"
-            onClick={handleNext}
-            aria-label="Next phone"
-          >
-            <span aria-hidden="true">&#8594;</span>
-          </button>
-
-          <div className="phone-showcase__viewport">
-            <div
-              className="phone-showcase__track"
-              ref={trackRef}
-              style={{
-                transform: `translate3d(${-index * stepSize}px, 0, 0)`,
-                transition: isAnimating ? 'transform 720ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-              }}
-              onTransitionEnd={handleTransitionEnd}
-              role="list"
-            >
-              {extendedItems.map((item, itemIndex) => (
-                <article className="phone-slide" key={`${item.id}-${itemIndex}`} role="listitem">
-                  <span className="phone-card__tag">{item.label}</span>
-
-                  <div className="phone-frame">
-                    <div className="phone-frame__status" aria-hidden="true" />
-                    <div className="phone-frame__screen">
-                      <div className={`phone-frame__placeholder ${item.accent}`}>
-                        <span>{item.placeholder}</span>
-                        <small>Drop GIF or vertical MP4</small>
-                      </div>
-                    </div>
-                    <div className="phone-frame__home" aria-hidden="true" />
+                <div className="phone-bottom-info">
+                  <div className="phone-bottom-text">
+                    <small>{activeVideo.tag}</small>
+                    <h3>{activeVideo.title}</h3>
                   </div>
-                </article>
-              ))}
+                  <button className="phone-link-btn" aria-label="Open link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Slider Controls beneath phone */}
+            <div className="phone-slider-controls">
+              <button className="slider-btn" onClick={handlePrev} aria-label="Previous video">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div className="slider-indicators">
+                {videos.map((_, i) => (
+                  <div key={i} className={`slider-dot ${i === activeIndex ? 'active' : ''}`} />
+                ))}
+              </div>
+              <button className="slider-btn" onClick={handleNext} aria-label="Next video">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
             </div>
           </div>
         </div>
